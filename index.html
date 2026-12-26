@@ -1,0 +1,389 @@
+html
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SOL IEM — Wireless In-Ear Monitoring, Right on Your Phone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sol: {
+              bg: '#0a0a0c',
+              card: '#121216',
+              elevated: '#18181f',
+              border: '#262630',
+              amber: '#f59e0b',
+              gold: '#fbbf24',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    /* Subtle ambient amber sun glow */
+    .sol-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 40%, transparent 72%);
+    }
+
+    .sol-badge-glow {
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+    }
+
+    /* Custom Scrollbar for horizontal fader rack */
+    .fader-rack::-webkit-scrollbar {
+      height: 6px;
+    }
+    .fader-rack::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    .fader-rack::-webkit-scrollbar-thumb {
+      background: #2c2c38;
+      border-radius: 9999px;
+    }
+
+    /* Pro-Audio Vertical Fader Track & Cap */
+    .fader-track-area {
+      touch-action: none;
+      position: relative;
+      cursor: ns-resize;
+      user-select: none;
+    }
+
+    .fader-cap {
+      background: linear-gradient(180deg, #f4f4f5 0%, #a1a1aa 44%, #3f3f46 50%, #a1a1aa 56%, #e4e4e7 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border: 1px solid #18181b;
+      transition: transform 0.05s ease-out, box-shadow 0.1s ease;
+    }
+
+    .fader-cap:active {
+      transform: translate(-50%, 50%) scale(1.06);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.75);
+    }
+
+    /* LED Meter Gradient */
+    .led-meter-fill {
+      background: linear-gradient(to top, #10b981 0%, #10b981 62%, #f59e0b 68%, #f59e0b 86%, #f43f5e 90%, #f43f5e 100%);
+      transition: height 0.08s linear;
+    }
+
+    /* Custom Pan Slider */
+    input[type="range"].sol-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #0a0a0c;
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid #262630;
+    }
+    input[type="range"].sol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f59e0b;
+      cursor: pointer;
+      border: 2px solid #0a0a0c;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+
+    @keyframes pulse-amber {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+    .pulse-dot {
+      animation: pulse-amber 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY NAVBAR                                                      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-[#0a0a0c]/85 backdrop-blur-xl border-b border-sol-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Minimalist SOL IEM Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-105 transition">
+          <!-- Sun + Soundwave minimalist icon -->
+          <svg class="w-5 h-5 text-zinc-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <div class="text-base font-black tracking-tight text-white">SOL <span class="text-amber-400">IEM</span></div>
+          <div class="text-[9px] font-mono uppercase tracking-[0.2em] text-zinc-400 mt-0.5">Wireless Monitor</div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#how-it-works" class="hover:text-white transition">How It Works</a>
+        <a href="#mixers" class="hover:text-white transition">Supported Mixers</a>
+        <a href="#live-app" class="text-amber-400 hover:text-amber-300 transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>
+          Live App
+        </a>
+      </nav>
+
+      <!-- Action Button -->
+      <div class="flex items-center gap-2">
+        <a href="#live-app" onclick="focusLiveApp()"
+          class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition active:scale-95">
+          Launch Web App
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="px-4 py-2.5 rounded-full bg-zinc-900/95 border border-amber-500/50 text-xs font-medium text-amber-200 shadow-2xl flex items-center gap-2 backdrop-blur-md">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="toastText">Notification</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO SECTION                                                       -->
+  <!-- ===================================================================== -->
+  <section id="top" class="relative sol-glow overflow-hidden border-b border-sol-border/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sol-card border border-amber-500/30 text-amber-400 text-xs font-mono font-semibold sol-badge-glow">
+            <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
+            <span>iOS & Android Ready • Zero App Store Install</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08]">
+            Wireless In-Ear Monitoring,
+            <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent">
+              Right on Your Phone.
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            Connect the <strong class="text-zinc-200">Main Host</strong> to your digital mixer using its Wi-Fi IP address, and every singer and musician can connect instantly via iOS or Android—no App Store download required. Simply open it in your browser and dial in your own personal monitor mix.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+            <a href="#live-app" onclick="focusLiveApp()"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 transition active:scale-95">
+              <span>Open SOL IEM App</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </a>
+            <a href="#how-it-works"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-sol-card hover:bg-sol-elevated border border-sol-border text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition">
+              <span>How to Setup</span>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-3 text-xs text-zinc-500 font-mono">
+            <span>✓ Behringer X32 / M32 / XR18</span>
+            <span>✓ Allen & Heath SQ</span>
+            <span>✓ Soundcraft Ui24R</span>
+          </div>
+        </div>
+
+        <!-- Hero Mobile Phone Mockup Preview -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-[290px] sm:w-[310px] rounded-[2.6rem] bg-zinc-950 border-[6px] border-zinc-800 shadow-[0_30px_90px_rgba(0,0,0,0.85)] p-3.5">
+            <!-- Phone Notch -->
+            <div class="w-24 h-5 bg-zinc-900 rounded-full mx-auto mb-3 flex items-center justify-center">
+              <div class="w-10 h-1.5 bg-zinc-800 rounded-full"></div>
+            </div>
+
+            <!-- Phone Screen Preview -->
+            <div class="bg-[#0e0e13] border border-sol-border rounded-[1.8rem] p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-mono text-amber-400 font-bold">BUS 1 • LEAD VOX</div>
+                  <div class="text-xs font-extrabold text-white">Sarah's Personal Mix</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-mono text-emerald-400 font-bold">
+                  6.4ms
+                </span>
+              </div>
+
+              <!-- Mini "More Me" -->
+              <div class="bg-sol-card border border-amber-500/30 rounded-xl p-2">
+                <div class="flex justify-between text-[10px] font-semibold mb-1">
+                  <span class="text-amber-400">🎤 "More Me" Boost</span>
+                  <span class="font-mono text-white">+2.5 dB</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+                  <div class="h-full w-4/5 bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full"></div>
+                </div>
+              </div>
+
+              <!-- Mini Faders & Meters -->
+              <div class="grid grid-cols-4 gap-2 pt-1">
+                <!-- Vox -->
+                <div class="bg-zinc-950 border border-sol-border rounded-xl p-1.5 flex flex-col items-center gap-1.5">
+                  <span class="text-[9px] font-bold text-amber-400">VOX</span>
+                  <div class="w-full h-24 flex items-center justify-center gap-1.5 relative">
+                    <div class="w-1 h-full bg-zinc-800 rounded-full relative">
+                      <div class="w-4 h-6 rounded bg-gradient-to-b from-zinc-200 to-zinc-500 border border-zinc-900 shadow absolute left-1/2 -translate-x-1/2" style="top: 18%;"></div>
+                    </div>
+                    <div class="w-1.5 h-full bg-zinc-900 rounded-full overflow-hidden flex items-end">
+                      <div class="w-full led-meter-fill rounded-full" style="height: 82%;"></div>
+                    </div>
+                  </div>
+                  <span class="text-[8px] font-mono text-zinc-400">+2.5</span>
+                </div>
+
+                <!-- GTR -->
+                <div class="bg-zinc-950 border border-sol-border rounded-xl p-1.5 flex flex-col items-center gap-1.5">
+                  <span class="text-[9px] font-bold text-zinc-300">GTR</span>
+                  <div class="w-full h-24 flex items-center justify-center gap-1.5 relative">
+                    <div class="w-1 h-full bg-zinc-800 rounded-full relative">
+                      <div class="w-4 h-6 rounded bg-gradient-to-b from-zinc-200 to-zinc-500 border border-zinc-900 shadow absolute left-1/2 -translate-x-1/2" style="top: 38%;"></div>
+                    </div>
+                    <div class="w-1.5 h-full bg-zinc-900 rounded-full overflow-hidden flex items-end">
+                      <div class="w-full led-meter-fill rounded-full" style="height: 62%;"></div>
+                    </div>
+                  </div>
+                  <span class="text-[8px] font-mono text-zinc-400">-2.0</span>
+                </div>
+
+                <!-- BASS -->
+                <div class="bg-zinc-950 border border-sol-border rounded-xl p-1.5 flex flex-col items-center gap-1.5">
+                  <span class="text-[9px] font-bold text-zinc-300">BASS</span>
+                  <div class="w-full h-24 flex items-center justify-center gap-1.5 relative">
+                    <div class="w-1 h-full bg-zinc-800 rounded-full relative">
+                      <div class="w-4 h-6 rounded bg-gradient-to-b from-zinc-200 to-zinc-500 border border-zinc-900 shadow absolute left-1/2 -translate-x-1/2" style="top: 32%;"></div>
+                    </div>
+                    <div class="w-1.5 h-full bg-zinc-900 rounded-full overflow-hidden flex items-end">
+                      <div class="w-full led-meter-fill rounded-full" style="height: 70%;"></div>
+                    </div>
+                  </div>
+                  <span class="text-[8px] font-mono text-zinc-400">0.0</span>
+                </div>
+
+                <!-- CLICK -->
+                <div class="bg-zinc-950 border border-sol-border rounded-xl p-1.5 flex flex-col items-center gap-1.5">
+                  <span class="text-[9px] font-bold text-emerald-400">CLK</span>
+                  <div class="w-full h-24 flex items-center justify-center gap-1.5 relative">
+                    <div class="w-1 h-full bg-zinc-800 rounded-full relative">
+                      <div class="w-4 h-6 rounded bg-gradient-to-b from-zinc-200 to-zinc-500 border border-zinc-900 shadow absolute left-1/2 -translate-x-1/2" style="top: 46%;"></div>
+                    </div>
+                    <div class="w-1.5 h-full bg-zinc-900 rounded-full overflow-hidden flex items-end">
+                      <div class="w-full led-meter-fill rounded-full" style="height: 54%;"></div>
+                    </div>
+                  </div>
+                  <span class="text-[8px] font-mono text-zinc-400">-4.5</span>
+                </div>
+              </div>
+
+              <div class="text-center pt-1">
+                <a href="#live-app" class="text-[10px] font-mono text-amber-400 hover:underline">Tap below to try live faders ↓</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. EMBEDDED INTERACTIVE SOL IEM WEB APP                               -->
+  <!-- ===================================================================== -->
+  <section id="live-app" class="py-16 sm:py-20 px-3 sm:px-6 lg:px-8 border-b border-sol-border/70 bg-[#0d0d11]">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- Section Heading & Mode Switcher -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">Interactive Live Demo</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Try SOL IEM Monitor Right Here</h2>
+          <p class="text-sm text-zinc-400 mt-1">Test the touch-friendly faders or switch to the Main Host Bridge to view the pairing QR code and IP setup.</p>
+        </div>
+
+        <!-- Mode Toggle Pill -->
+        <div class="inline-flex bg-sol-card p-1 rounded-2xl border border-sol-border self-start">
+          <button id="tabMusician" onclick="switchAppMode('musician')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-500 text-zinc-950 shadow">
+            📱 Musician Mode
+          </button>
+          <button id="tabHost" onclick="switchAppMode('host')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-zinc-400 hover:text-white">
+            🖥️ Main Host Bridge
+          </button>
+        </div>
+      </div>
+
+      <!-- APP CONTAINER SHELL -->
+      <div class="bg-sol-bg border border-sol-border rounded-3xl p-3 sm:p-5 shadow-2xl">
+
+        <!-- SUB-VIEW A: MUSICIAN PERSONAL MIX -->
+        <div id="appMusicianView" class="space-y-4">
+          <!-- Top Status & Audio Tester Bar -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- Connection & "More Me" -->
+            <div class="lg:col-span-8 bg-sol-card border border-sol-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                  <div>
+                    <div class="text-xs font-bold text-white flex items-center gap-2">
+                      <span>CONNECTED TO HOST</span>
+                      <span id="liveHostIpBadge" class="font-mono text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-md">192.168.1.50</span>
+                    </div>
+                    <div class="text-[11px] text-zinc-400 font-mono">PIN: <span id="livePinBadge" class="text-white font-bold">4829</span> • Bus 1 (Lead Vocals)</div>
+                  </div>
+                </div>
+
+                <!-- Real Web Audio API Test Button -->
+                <button id="btnAudioTest" onclick="toggleAudioEngine()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2 transition">
+                  <span id="audioDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                  <span id="audioLabel">Test Headphone Audio</span>
+                </button>
+              </div>
+
+              <!-- "More Me" Boost & Master -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-sol-bg border border-sol-border rounded-xl p-2.5">
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-bold text-amber-400">🎤 "More Me" (Lead Vox)</span>
+                    <span id="moreMeDb" class="font-mono font-bold text-white">+0.8 dB</span>
+                  </div>
+                  <input id="moreMeSlider" type="range" min="0" max="100" value="78" oninput="handleMoreMe(this.value)" class="w-full sol-slider">
+                </div>
+                <div class="bg-sol-bg border border-sol-border rounded-xl p-2.5">
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="font-bold text-zinc-200">🎧 Master IEM Out</span>
+                    <sp
